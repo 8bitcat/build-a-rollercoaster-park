@@ -1,4 +1,5 @@
 // Modellerna: rundade former med hörnfärger, byggda i kod. Byts detaljnivån räcker det att byta den här filen.
+import { tid, PLATS } from './arstid.js';
 import * as T from '../vendor/three.module.js';
 import { statPunkt, statRikt, lagePa } from './bana.js';
 export const F = { gradde: 0xfff1d6, rod: 0xe2432f, senap: 0xf5b72e, plommon: 0x5a2a4d, gron: 0x3f8f5b, himmel: 0x4aa3c9, rosa: 0xf08a9b, tra: 0xffe8bd, tramork: 0xb98452, brun: 0x7a4a2c, massing: 0xe0a83c, stal: 0x8b93a6, natt: 0x32223d, sten: 0xa89a90, koppar: 0xc8683a };
@@ -60,6 +61,12 @@ export function gorRals(b, R, { ritar = false, visaOver = false, upptagen = () =
   }
   // tunnlar: valv av rundsten
   for (const d of R.delar) if (d.typ === 'tunnel') { let i = 0; while (i < M && R.S[i] < d.s) i++; for (; i < M && R.S[i] < d.s + d.D.langd; i += 2) { const t = R.T[i], h = Math.hypot(t[0], t[2]) || 1, sx = -t[2] / h, sz = t[0] / h, kant = R.S[i] < d.s + .4 || R.S[i + 2] >= d.s + d.D.langd; for (let k = 0; k <= 8; k++) { const a = k / 8 * Math.PI, rr = kant ? 1.02 : .95, x = Math.cos(a) * rr, y = Math.sin(a) * rr * 1.15 - .1; f.lada(R.X[i] + sx * x, R.Y[i] + y, R.Z[i] + sz * x, .34, .34, .46, kant ? F.senap : (k + (i >> 1)) & 1 ? 0x8c6f86 : 0x7a5f78, .1, Math.atan2(t[0], t[2]), 0, 0); } } }
+  // vattnet: en grund damm under rälsen med stenkant
+  for (const d of R.delar) if (d.typ === 'vatten') {
+    const i0 = R.zon.indexOf(6, R.S.findIndex((s) => s >= d.s)); if (i0 < 0) continue; let i1 = i0; while (i1 < M && R.zon[i1] === 6) i1++; const n = i1 - i0, c = new T.Color(), bas = f.p.length / 3, sten = [], W = [-1, -.94, -.5, 0, .5, .94, 1];
+    for (let i = i0; i <= i1; i++) { const t = R.T[i % M], h = Math.hypot(t[0], t[2]) || 1, u = Math.abs((i - i0) / n * 2 - 1), w = .78 * Math.sqrt(Math.max(.02, 1 - u ** 6)); W.forEach((q, k) => { f.p.push(R.X[i % M] - t[2] / h * w * q, .1, R.Z[i % M] + t[0] / h * w * q); f.n.push(0, 1, 0); c.set(k % 6 === 0 ? 0xd9f4fa : (i >> 2) % 3 === 0 && k % 2 ? 0x8fdcef : 0x4fb9dc); f.c.push(c.r, c.g, c.b); }); if (i < i1) for (let k = 0; k < 6; k++) { const a = bas + (i - i0) * 7 + k; f.i.push(a, a + 1, a + 7, a + 1, a + 8, a + 7); } if (i % 2 === 0) sten.push(() => { for (const q of [-1, 1]) f.lada(R.X[i % M] - t[2] / h * (w + .06) * q, .08, R.Z[i % M] + t[0] / h * (w + .06) * q, .2, .2, .4, (i >> 1) & 1 ? F.gradde : F.sten, .07, Math.atan2(t[0], t[2])); }); } for (const q of sten) q();
+    for (const i of [i0, i1]) { const t = R.T[i % M], h = Math.hypot(t[0], t[2]) || 1; for (const q of [-.1, .1]) f.lada(R.X[i % M] - t[2] / h * q, .08, R.Z[i % M] + t[0] / h * q, .24, .2, .2, F.sten, .07, Math.atan2(t[0], t[2])); }
+  }
   const m = f.nat(tra ? mattMat : lackMat); g.add(m);
   if (ritar) { const q = new Form(), n = (i) => fartFarg(R.V[i] / vmax); slang(q, R, 0, M, 0, .06, .16, 0xffffff, 6, 1, n); const e = new T.Mesh(q.geo(), new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .8, depthWrite: false })); e.renderOrder = 3; g.add(e); g.fart = e; }
   if (ritar || visaOver) for (const z of R.over) { const q = new Form(); slang(q, R, z.i0 - 2, z.i1 + 2, 0, .05, .3, 0xff3b24, 8); const e = new T.Mesh(q.geo(), new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .62, depthWrite: false })); e.renderOrder = 4; g.add(e); (g.over ||= []).push(e); }
@@ -102,9 +109,15 @@ export function gorStation(st, tra = true) {
 }
 
 // ---------- saker ----------
+// palmen: krokig stam i ringar och åtta blad som hänger
+export const palm = (f, x, z, k, lut = .22) => { let o = [x, 0, z]; for (let i = 1; i <= 6; i++) { const u = i / 6, q = [x + lut * u * u * k, u * 1.75 * k, z]; f.balk(o, q, (.17 - u * .06) * k, i & 1 ? 0xb98a5a : 0xa87848, 8); o = q; } const [X, Y, Z] = o; for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283 + .3, c = Math.cos(a), s = Math.sin(a), g = i & 1 ? 0x3f9a55 : 0x57b061; let p = [X, Y, Z]; for (let j = 1; j <= 4; j++) { const u = j / 4, r = u * .85 * k, y = Y + (Math.sin(u * 2.2) * .26 - u * u * .42) * k, q = [X + c * r, y, Z + s * r], w = Math.sin(Math.min(1, u + .12) * 2.7) * .13 * k + .015, v = Math.sin(Math.min(1, u - .13) * 2.7) * .13 * k + .02; f.lada((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2, .25 * k, .03 * k, (w + v), g, .012, -a, 0, Math.atan2(q[1] - p[1], .21 * k), 1); p = q; } } for (let i = 0; i < 3; i++) f.klot(X + Math.cos(i * 2.1) * .09 * k, Y - .09 * k, Z + Math.sin(i * 2.1) * .09 * k, .065 * k, 0x7a4a2c); };
+const gran = (f, x, z, k) => { f.cyl(x, .2 * k, z, .07 * k, .1 * k, .4 * k, F.brun, 7); for (let i = 0; i < 4; i++) f.cyl(x, (.6 + i * .36) * k, z, .05 * k, (.52 - i * .1) * k, .56 * k, [0x2f7350, 0x357c56, 0x3c865b, 0x459262][i], 11); };
 export function gorSak(typ, egna) {
   const f = new Form(), h = .5; egna?.[typ]?.(f);
-  if (typ === 'trad') { f.cyl(h, .35, h, .07, .11, .7, F.brun, 8); f.klot(h, 1.05, h, .46, 0x4e9a51, 1, .95, 1); f.klot(h + .22, .85, h + .1, .3, 0x5aa957); f.klot(h - .2, .88, h - .12, .32, 0x438a4a); f.klot(h + .02, 1.38, h, .28, 0x6bb560); }
+  if (typ === 'trad' && PLATS.strand) palm(f, h, h, 1);
+  else if (typ === 'trad' && tid() === 'vinter') { gran(f, h, h, 1); f.cyl(h, 2.02, h, .002, .05, .16, F.senap, 5); f.klot(h, 1.98, h, .06, F.senap); for (let i = 0; i < 15; i++) { const a = i * 2.4, y = .62 + i * .082; f.klot(h + Math.cos(a) * (.5 - i * .029), y, h + Math.sin(a) * (.5 - i * .029), .05, i % 3 ? 0xfff0b8 : i % 2 ? F.rod : F.senap, 1, 1, 1, 7); } }
+  else if (typ === 'trad' && tid() === 'var') { f.cyl(h, .35, h, .07, .11, .7, F.brun, 8); f.klot(h, 1.05, h, .46, 0xf7a8c4, 1, .95, 1); f.klot(h + .22, .85, h + .1, .3, 0xffc3d6); f.klot(h - .2, .88, h - .12, .32, 0xf093b4); f.klot(h + .02, 1.38, h, .28, 0xffd6e3); }
+  else if (typ === 'trad') { f.cyl(h, .35, h, .07, .11, .7, F.brun, 8); f.klot(h, 1.05, h, .46, 0x4e9a51, 1, .95, 1); f.klot(h + .22, .85, h + .1, .3, 0x5aa957); f.klot(h - .2, .88, h - .12, .32, 0x438a4a); f.klot(h + .02, 1.38, h, .28, 0x6bb560); }
   if (typ === 'rabatt') { f.lada(h, .09, h, .82, .18, .82, F.tramork, .06); f.lada(h, .17, h, .7, .08, .7, 0x5b3b2b, .03); const c = [F.rod, F.senap, F.rosa, F.gradde]; for (let i = 0; i < 9; i++) { const x = .26 + (i % 3) * .24, z = .26 + (i / 3 | 0) * .24; f.klot(x, .27, z, .1, 0x4e9a51, 1, .7, 1, 8); f.klot(x, .37, z, .075, c[(i * 3 + (i >> 1)) % 4], 1, .7, 1, 8); } }
   if (typ === 'bank') { for (const z of [.36, .48, .6]) f.lada(h, .3, z, .84, .045, .095, 0xd99a55, .02); for (const y of [.44, .55]) f.lada(h, y, .27, .84, .085, .04, 0xd99a55, .02); for (const x of [.18, .82]) { f.lada(x, .16, .48, .06, .3, .34, F.natt, .03); f.lada(x, .42, .26, .06, .36, .05, F.natt, .02); } }
   if (typ === 'lykta') { f.cyl(h, .06, h, .13, .17, .12, F.natt); f.cyl(h, .8, h, .035, .05, 1.5, F.natt, 10); f.klot(h, 1.68, h, .17, 0xfff0b8); f.cyl(h, 1.86, h, .03, .14, .1, F.natt, 10); f.ring(h, 1.55, h, .1, .025, F.massing, Math.PI / 2); }
@@ -133,7 +146,7 @@ export function gorOmgivning(B, H, M) {
   f.lada(M + 7, .85, H + 4.6, 4.2, 1.3, 1.5, F.senap, .25); f.lada(M + 7, 1.15, H + 4.6, 4.24, .5, 1.52, 0xbfe3ee, .1); f.lada(M + 7, 1.55, H + 4.6, 4, .14, 1.4, F.gradde, .07); for (const x of [M + 5.7, M + 8.3]) for (const z of [H + 3.9, H + 5.3]) f.cyl(x, .3, z, .3, .3, .2, F.natt, 14, Math.PI / 2);
   g.add(f.nat());
   // kullar långt bort
-  const k = new Form(); for (const [x, z, r, h, c] of [[-16, -50, 26, 9, 0x7fae74], [26, -62, 34, 13, 0x8bb58a], [70, -46, 24, 8, 0x74a56c], [-52, -4, 22, 8, 0x86b27c], [104, 10, 26, 9, 0x86b27c], [-46, 52, 20, 6, 0x7fae74], [100, 58, 22, 6, 0x7fae74], [50, -82, 30, 17, 0xa3bfae]]) k.klot(x, -1.5, z, r, c, 1, h / r, .8, 24); const km = k.nat(); km.castShadow = false; g.add(km); return g;
+  const k = new Form(); for (const [x, z, r, h, c] of [[-16, -50, 26, 9, 0x7fae74], [26, -62, 34, 13, 0x8bb58a], [70, -46, 24, 8, 0x74a56c], [-52, -4, 22, 8, 0x86b27c], [104, 10, 26, 9, 0x86b27c], [-46, 52, 20, 6, 0x7fae74], [100, 58, 22, 6, 0x7fae74], [50, -82, 30, 17, 0xa3bfae]]) k.klot(x, -1.5, z, r, c, 1, h / r, .8, 24); const km = k.nat(); km.castShadow = false; g.add(km); g.kullar = km; return g;
 }
 
 // ---------- gästerna: delar som ritas i många exemplar ----------

@@ -56,7 +56,7 @@ async function anrop(metod, vag, body) {
 }
 
 function sparaLista(j) {
-  const l = { kod: j.kod || vanner.kod(), vanner: Array.isArray(j.vanner) ? j.vanner : [], t: Date.now() };
+  const l = { kod: j.kod || vanner.kod(), vanner: Array.isArray(j.vanner) ? j.vanner : [], rekord: Array.isArray(j.rekord) ? j.rekord : lasJson('vanner')?.rekord || [], t: Date.now() };
   skriv('vanner', JSON.stringify(l));
   return l;
 }
@@ -137,10 +137,12 @@ export const vanner = {
   },
   // vännens bana att åka, och min egen att dela
   async bana(kod) { return anrop('GET', `/bana?id=${encodeURIComponent(this.id())}&kod=${siffror(kod)}`); },
+  // min bästa åktur på en delad bana → { ok, rekord:[{kod, poang}] } | null
+  async rekord(kod, poang) { return anrop('POST', '/rekord', { id: this.id(), kod: siffror(kod), poang }); },
   async delaBana(bana) { if (!this.kod()) await this.reg(); return this.kod() ? anrop('POST', '/bana', { id: this.id(), bana }) : null; },
   cachad() {
     const c = lasJson('vanner');
-    return c && Array.isArray(c.vanner) ? { kod: c.kod || this.kod(), vanner: c.vanner, t: c.t || 0, cachad: true } : null;
+    return c && Array.isArray(c.vanner) ? { kod: c.kod || this.kod(), vanner: c.vanner, rekord: c.rekord || [], t: c.t || 0, cachad: true } : null;
   },
 
   async rapportera(r) {

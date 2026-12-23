@@ -10,6 +10,16 @@ export const sakRutor = (s) => { const m = mal(s), l = []; for (let i = 0; i < m
 const start = () => { const l = [], s = (typ, x, z) => l.push({ id: l.length + 1, typ, x: x + 8, z: z + 16, r: 0 }); for (const [x, z] of [[1, 41], [3, 42], [1, 38], [34, 41], [32, 42], [34, 38], [1, 1], [3, 0], [0, 4], [34, 1], [32, 0], [35, 5], [8, 42], [27, 42], [0, 22], [35, 24]]) s('trad', x, z); for (const [x, z] of [[15, 42], [20, 42], [14, 42], [21, 42]]) s('rabatt', x, z); s('lykta', 16, 40); s('lykta', 19, 40); s('bank', 16, 41); s('bank', 19, 41); return l; };
 export const nyttLage = () => ({ v: 2, mynt: START, vag: [59, 58, 57].flatMap((z) => GRIND.map((x) => nr(x, z))), ko: [], banor: [], saker: start(), rum: [], nid: 60, tjanat: 0, akt: 0, smaakt: 0, egna: 0, stadat: 0, lagat: 0, niva: 1, xp: 0, mark: {}, personal: { stadare: 0, mekaniker: 0 }, uppdrag: [], gjorda: [], takt: 0, betyg: 3, sele: 0, krock: 0, overlevt: 0, flog: 0, borta: 0, guide: 0 });
 
+// ---------- den andra parken: Stranden. Mynt, nivå och album är gemensamma, resten hör till platsen. ----------
+const PLATSFALT = ['vag', 'ko', 'banor', 'saker', 'rum', 'mark', 'personal', 'takt', 'betyg', 'borta'];
+const strandstart = (nid) => { const l = [], s = (typ, x, z) => l.push({ id: nid++, typ, x, z, r: 0 }); for (const [x, z] of [[9, 57], [12, 58], [10, 53], [42, 57], [40, 58], [43, 53], [9, 24], [12, 18], [42, 22], [39, 17], [8, 38], [43, 40]]) s('trad', x, z); for (const x of [22, 29]) s('rabatt', x, 58); s('lykta', 24, 56); s('lykta', 27, 56); s('bank', 24, 57); s('bank', 27, 57); return l; };
+// byter plats i sparfilen: den park man lämnar läggs undan med klockan igång, så att den tjänar medan man är borta
+export function bytPlats(L, nu = Date.now()) {
+  const undan = { plats: L.plats || 'hem' }, n = L.andra; for (const k of PLATSFALT) undan[k] = L[k]; undan.borta = nu; const T = nyttLage();
+  if (n) for (const k of PLATSFALT) L[k] = n[k] ?? T[k]; else { for (const k of PLATSFALT) L[k] = T[k]; L.saker = strandstart(L.nid); L.nid += L.saker.length; L.borta = nu; }
+  L.plats = undan.plats === 'hem' ? 'strand' : 'hem'; L.andra = undan; return L;
+}
+
 export class Park {
   constructor(L, sag = () => {}) { this.L = fyll(L); this.sag = sag; this.kandisT = 70; this.vag = new Set(L.vag); this.ko = new Set(L.ko); this.gaster = []; this.arb = []; this.skrap = []; this.gid = 1; this.tid = 0; this.nasta = 1; this.takt = L.takt || 0; this.falt = new Map(); if (L.sele == null) { L.sele = 0; L.uppdrag = []; L.gjorda = []; while (L.sele < SELE.length - 1 && L.banor.some((b) => b.oppen && (b.tak = this.tak) && Bana.rakna(b).over.length)) L.sele++; } for (const b of L.banor) this.starta(b); for (const s of L.saker) this.startaSak(s); this.kartlagg(); this.bemanna(); aktiva(this); }
   get betyg() { return this.L.betyg; }

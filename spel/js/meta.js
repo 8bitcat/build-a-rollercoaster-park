@@ -1,5 +1,6 @@
 // Det som får spelaren att komma tillbaka: guldbiljetter, stämpelkortet, dagens uppdrag, dagens bana och albumet med kända gäster.
 // Vet inget om skärmen. Balansagenten kör filen tillsammans med park.js.
+import { ARSTID } from './arstid.js';
 import { SAKER, upplast, MATT } from './ekonomi.js';
 import { METER } from './bana.js';
 export const dagNr = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -47,10 +48,14 @@ export const KANDISAR = {
   brandman: { sall: 1, vill: finns('lask') }, professor: { sall: 1, vill: rals((R) => R.kmh >= 60) }, bonde: { sall: 1, vill: (p) => p.L.saker.filter((s) => s.typ === 'trad').length >= 18 }, detektiv: { sall: 2, vill: (p) => p.L.rum.some((r) => r.klart) }, racer: { sall: 2, vill: rals((R) => R.kmh >= 78) }, dykare: { sall: 2, vill: finns('fontan') },
   trollkarl: { sall: 2, vill: del('loop') }, viking: { sall: 2, vill: finns('skepp') }, robot: { sall: 2, vill: (p) => p.L.personal.mekaniker > 0 }, drottning: { sall: 2, vill: finns('klocka') }, rockstjarna: { sall: 2, vill: (p) => p.gaster.length >= 60 }, superhjalte: { sall: 2, vill: del('skruv') },
   spoke: { sall: 3, vill: del('tunnel') }, astronaut: { sall: 3, vill: rals((R, b) => b.delar.some((d) => d.typ === 'raket') && R.hojdM > 25) }, dino: { sall: 3, vill: rals((R) => R.langdM >= 450) }, enhorning: { sall: 3, vill: (p) => p.betyg >= 4.6 && p.gaster.length > 50 }, utomjording: { sall: 3, vill: finns('fritt') }, grundare: { sall: 3, vill: finns('staty') },
+  tomte: { sall: 2, arstid: 'vinter' }, snogubbe: { sall: 1, arstid: 'vinter' }, paskhare: { sall: 2, arstid: 'var' },
+  surfare: { sall: 1, plats: 'strand' }, badvakt: { sall: 2, plats: 'strand' }, pirat: { sall: 3, plats: 'strand' },
 };
-export const KVAR = Object.keys(KANDISAR).length;
+for (const k in KANDISAR) { const a = KANDISAR[k].arstid; if (a) KANDISAR[k].vill = (p) => ARSTID === a && p.L.plats !== 'strand'; if (KANDISAR[k].plats) KANDISAR[k].vill = (p) => p.L.plats === 'strand'; }
+// årstidens och strandens gäster räknas för sig, så att albumet går att fylla vilken månad som helst
+export const VANLIGA = Object.keys(KANDISAR).filter((k) => !KANDISAR[k].arstid && !KANDISAR[k].plats), KVAR = VANLIGA.length, fotade = (L) => VANLIGA.filter((k) => L.kandis[k]).length;
 export function nastaKandis(p) { const l = Object.keys(KANDISAR).filter((k) => KANDISAR[k].vill(p)); if (!l.length) return null; const nya = l.filter((k) => !p.L.kandis[k]), q = nya.length && Math.random() < .8 ? nya : l, v = q.map((k) => 1 / KANDISAR[k].sall ** 2); let s = Math.random() * v.reduce((a, b) => a + b, 0); for (let i = 0; i < q.length; i++) if ((s -= v[i]) <= 0) return q[i]; return q[0]; }
-export function fota(p, g) { const L = p.L, k = g.kandis; if (!k || g.fotad) return null; g.fotad = 1; const ny = !L.kandis[k]; L.kandis[k] = (L.kandis[k] || 0) + 1; L.foton = (L.foton || 0) + 1; const guld = ny ? 1 + KANDISAR[k].sall * 2 : 0, mynt = ny ? 0 : Math.round(20 + (L.takt || 0) * .15); L.guld += guld; L.mynt += mynt; L.tjanat += mynt; p.poang(ny ? 10 : 2); if (ny && Object.keys(L.kandis).length === KVAR) L.guld += 100; return { k, ny, guld, mynt }; }
+export function fota(p, g) { const L = p.L, k = g.kandis; if (!k || g.fotad) return null; g.fotad = 1; const ny = !L.kandis[k]; L.kandis[k] = (L.kandis[k] || 0) + 1; L.foton = (L.foton || 0) + 1; const guld = ny ? 1 + KANDISAR[k].sall * 2 : 0, mynt = ny ? 0 : Math.round(20 + (L.takt || 0) * .15); L.guld += guld; L.mynt += mynt; L.tjanat += mynt; p.poang(ny ? 10 : 2); if (ny && VANLIGA.includes(k) && fotade(L) === KVAR) L.guld += 100; return { k, ny, guld, mynt }; }
 
 // ---------- guldbiljetterna: tågens utseenden, dagens fynd och växlingen till mynt ----------
 export const TEMAPRIS = { katt: 40, anka: 40, mus: 40, larv: 40, drake: 90, raket: 140, guld: 260 };

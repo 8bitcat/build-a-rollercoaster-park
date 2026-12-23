@@ -55,8 +55,8 @@ export const FARGER = [['rod', 0xe2432f], ['himmel', 0x4aa3c9], ['senap', 0xf5b7
 
 // Nivå → det som låses upp. Något nytt på varje nivå.
 export const UPPLAS = {
-  2: ['stal', 'loop'], 3: ['larv', 'lask'], 4: ['axel', 'karusell', 'korg'], 5: ['popcorn', 'stadare'], 6: ['kafe', 'skruv'], 7: ['ringkast', 'tag'], 8: ['barn', 'buske'], 9: ['balte', 'mekaniker'], 10: ['koppar', 'tunnel'], 11: ['norr', 'korv'],
-  12: ['toalett'], 13: ['butik', 'styrka'], 14: ['raket', 'skepp'], 15: ['drakt', 'farg'], 16: ['fontan', 'picknick'], 17: ['mus', 'socker'], 18: ['hjul', 'flagga'], 19: ['vast'], 20: ['ballong', 'foto'], 21: ['astro', 'tag3'], 22: ['gungor'], 23: ['lilltra', 'klocka'], 24: ['ost'], 25: ['hattar'], 26: ['fritt'], 27: ['staty'],
+  2: ['stal', 'loop'], 3: ['larv', 'lask'], 4: ['axel', 'karusell', 'korg'], 5: ['popcorn', 'stadare'], 6: ['kafe', 'skruv'], 7: ['ringkast', 'tag'], 8: ['barn', 'buske'], 9: ['balte', 'mekaniker', 'vatten'], 10: ['koppar', 'tunnel'], 11: ['norr', 'korv'],
+  12: ['toalett'], 13: ['butik', 'styrka'], 14: ['raket', 'skepp'], 15: ['drakt', 'farg'], 16: ['fontan', 'picknick', 'kobra'], 17: ['mus', 'socker'], 18: ['hjul', 'flagga'], 19: ['vast'], 20: ['strand', 'ballong', 'foto'], 21: ['astro', 'tag3'], 22: ['gungor'], 23: ['lilltra', 'klocka'], 24: ['ost'], 25: ['hattar'], 26: ['fritt'], 27: ['staty'],
 };
 export const NIVAER = 27, KRAV = {}; for (const n in UPPLAS) for (const k of UPPLAS[n]) KRAV[k] = +n;
 export const kravFor = (k) => KRAV[k] || 1;

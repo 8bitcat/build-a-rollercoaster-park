@@ -73,8 +73,8 @@ export class Rita {
   hojd(b) {
     this.borja('hojd'); this.b = b; if (!b._P) Bana.satPlan(b);
     this.del = 'hojd'; this.undo = []; this.s.rutor([]); if (b.id) { const n = this.s.nat.get(b.id); if (n) n.g.visible = false; }
-    const delar = ['hojd', 'loop', 'skruv', 'tunnel', 'raket', 'broms', 'kedja', 'sudd'].filter((d) => b.typ === 'stal' || !Bana.DELAR[d]?.stal);
-    this.panel(t('h.rub'), t('h.text'), `<div class="matare"></div><div class="remsa"><canvas></canvas></div><div class="delar">${delar.map((d) => `<button data-g="del" data-v="${d}" class="${d === 'hojd' ? 'vald' : upplast(this.park.L, d) ? '' : 'last'}">${ikon('d-' + d)}<span>${upplast(this.park.L, d) ? t(Bana.DELAR[d] ? 'd.' + d : 'h.' + d) : t('l.niva', kravFor(d))}</span></button>`).join('')}</div><div class="felrad"></div><div class="rad">${kn('angra', ikon('angra') + `<span>${t('h.angra')}</span>`, 'papper')}${kn('prov', t('h.prov'), 'senap')}${kn('direkt', `${t('t.oppna')} <b class="pris"></b>`, 'gron')}</div>`, 'hog');
+    const delar = ['hojd', 'loop', 'skruv', 'kobra', 'vatten', 'tunnel', 'raket', 'broms', 'kedja', 'sudd'].filter((d) => b.typ === 'stal' || !Bana.DELAR[d]?.stal);
+    this.panel(t('h.rub'), t('h.text'), `<div class="matare"></div><div class="remsa"><canvas></canvas></div><div class="delar${delar.length > 8 ? ' tva' : ''}">${delar.map((d) => `<button data-g="del" data-v="${d}" class="${d === 'hojd' ? 'vald' : upplast(this.park.L, d) ? '' : 'last'}">${ikon('d-' + d)}<span>${upplast(this.park.L, d) ? t(Bana.DELAR[d] ? 'd.' + d : 'h.' + d) : t('l.niva', kravFor(d))}</span></button>`).join('')}</div><div class="felrad"></div><div class="rad">${kn('angra', ikon('angra') + `<span>${t('h.angra')}</span>`, 'papper')}${kn('prov', t('h.prov'), 'senap')}${kn('direkt', `${t('t.oppna')} <b class="pris"></b>`, 'gron')}</div>`, 'hog');
     const c = this.c = $('.remsa canvas'), p = (e) => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left - 12) / (r.width - 24), 1 - (e.clientY - r.top - 14) / (r.height - 30)]; };
     c.onpointerdown = (e) => { c.setPointerCapture(e.pointerId); const [u, v] = p(e); if (this.fore || this.raknar) return; this.pek = u; this.angraPunkt(); if (this.del !== 'hojd') return this.laggDel(u); this.drar = true; this.forra = null; this.hoj(u, v); };
     c.onpointermove = (e) => { const [u, v] = p(e); this.pek = u; if (this.drar) this.hoj(u, v); else this.smutsig ||= 1; };
@@ -135,7 +135,7 @@ export class Rita {
   }
   marke(x, typ, m, y) {
     x.fillStyle = '#5a2a4d'; x.beginPath(); x.arc(m, y, 8.5, 0, 7); x.fill(); x.strokeStyle = '#fff1d6'; x.lineWidth = 1.8; x.stroke(); x.fillStyle = x.strokeStyle = '#f5b72e'; x.lineWidth = 2; x.beginPath();
-    if (typ === 'loop') { x.arc(m, y, 3.6, 0, 7); x.stroke(); } else if (typ === 'skruv') { x.moveTo(m - 5, y); x.bezierCurveTo(m - 2, y - 7, m + 2, y + 7, m + 5, y); x.stroke(); } else if (typ === 'tunnel') { x.arc(m, y + 2.5, 4.5, Math.PI, 0); x.fill(); } else if (typ === 'broms') x.fillRect(m - 3.5, y - 3.5, 7, 7);
+    if (typ === 'loop') { x.arc(m, y, 3.6, 0, 7); x.stroke(); } else if (typ === 'skruv') { x.moveTo(m - 5, y); x.bezierCurveTo(m - 2, y - 7, m + 2, y + 7, m + 5, y); x.stroke(); } else if (typ === 'tunnel') { x.arc(m, y + 2.5, 4.5, Math.PI, 0); x.fill(); } else if (typ === 'kobra') { x.arc(m - 2.6, y, 2.6, 0, 7); x.moveTo(m + 5.2, y); x.arc(m + 2.6, y, 2.6, 0, 7); x.stroke(); } else if (typ === 'vatten') { x.moveTo(m, y - 5.5); x.quadraticCurveTo(m + 7, y + 4.5, m, y + 4.5); x.quadraticCurveTo(m - 7, y + 4.5, m, y - 5.5); x.fill(); } else if (typ === 'broms') x.fillRect(m - 3.5, y - 3.5, 7, 7);
     else if (typ === 'raket') { x.moveTo(m - 4, y - 4); x.lineTo(m + 5, y); x.lineTo(m - 4, y + 4); x.fill(); } else { x.moveTo(m - 4, y + 3); x.lineTo(m, y - 5); x.lineTo(m + 4, y + 3); x.fill(); }
   }
 

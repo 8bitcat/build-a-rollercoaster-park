@@ -1,0 +1,20 @@
+{
+  "music": {},
+  "sfx": {
+    "kedja": "sfx/kedja.m4a",
+    "rull": "sfx/rull.m4a",
+    "skrik": "sfx/skrik.m4a",
+    "jubel": "sfx/jubel.m4a",
+    "broms": "sfx/broms.m4a",
+    "boing": "sfx/boing.m4a",
+    "duns": "sfx/duns.m4a",
+    "bygg": "sfx/bygg.m4a",
+    "foto": "sfx/foto.m4a",
+    "mynt": "sfx/mynt.m4a",
+    "klick": "sfx/klick.m4a",
+    "pling": "sfx/pling.m4a",
+    "nej": "sfx/nej.m4a",
+    "gava": "sfx/gava.m4a",
+    "fanfar": "sfx/fanfar.m4a"
+  }
+}

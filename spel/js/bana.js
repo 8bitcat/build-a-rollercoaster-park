@@ -3,6 +3,7 @@
 export const METER = 2.5, G = 9.81 / METER, STN_L = 6, STN_H = .7, STEG = .2, KNUT = 2;
 export const DELAR = {
   loop: { langd: 2.6, platt: 3.4, pris: 420, stal: 1 }, skruv: { langd: 11, platt: 6.4, pris: 380, stal: 1 },
+  kobra: { langd: 5.2, platt: 4.9, pris: 780, stal: 1 }, vatten: { langd: 5, platt: 2.6, pris: 240 },
   tunnel: { langd: 6, platt: 0, pris: 160 }, raket: { langd: 3.4, platt: 0, pris: 300 },
   broms: { langd: 3, platt: 0, pris: 90 }, kedja: { langd: 0, platt: 0, pris: 60 },
 };
@@ -76,30 +77,33 @@ export function forslag(Ls, topp) {
 
 // loopens form: rundare upptill, vidare nertill, precis som på riktigt
 const LOOP = (() => { const n = 44, ut = [[0, 0, 0]]; let x = 0, y = 0; for (let i = 0; i < n * 8; i++) { const a = (i + .5) / (n * 8) * 2 * Math.PI, r = 2.05 + .83 * Math.cos(a), d = 2 * Math.PI / (n * 8); x += Math.cos(a) * r * d; y += Math.sin(a) * r * d; if ((i + 1) % 8 === 0) ut.push([x, y, (i + 1) / (n * 8) * 2 * Math.PI]); } return ut; })();
-export const LOOPH = LOOP[22][1];
+export const LOOPH = LOOP[22][1], VATTENH = .55; const OPP = { loop: 1, skruv: 1, kobra: 2 }, LUTA = .38;
 
 export function rakna(b) {
   const P = b._P || plan(b.st, b.streck), { Ls } = P, n = antalKnutar(Ls); if (b.h.length !== n) b.h = om(b.h, n);
   const delar = b.delar.map((d) => ({ ...d, D: DELAR[d.typ], s: d.f * Ls })).sort((a, c) => a.s - c.s), fel = [];
   // höjden, med platt mark under loopar och skruvar
   const N = P.N, y = new Float64Array(N + 1); for (let i = 0; i <= N; i++) y[i] = hojdVid(b.h, Ls, i * P.ds);
-  for (const d of delar) if (d.D.platt) { const m = d.s + d.D.langd / 2, h0 = Math.max(STN_H, hojdVid(b.h, Ls, m)), R = d.D.platt; d.s = m - d.D.langd / 2; for (let i = 0; i <= N; i++) { const a = Math.abs(i * P.ds - m); if (a < R + 3) y[i] = lerp(h0, y[i], mjuk(klam((a - R) / 3, 0, 1))); } }
+  for (const d of delar) if (d.D.platt) { const m = d.s + d.D.langd / 2, h0 = d.typ === 'vatten' ? VATTENH : Math.max(STN_H, hojdVid(b.h, Ls, m)), R = d.D.platt, mj = d.typ === 'vatten' ? 5.5 : 3; d.s = m - d.D.langd / 2; for (let i = 0; i <= N; i++) { const a = Math.abs(i * P.ds - m); if (a < R + mj) y[i] = lerp(h0, y[i], mjuk(klam((a - R) / mj, 0, 1))); } }
   const yv = (s) => { const u = klam(s / P.ds, 0, N), i = Math.min(N - 1, u | 0); return lerp(y[i], y[i + 1], u - i); };
-  const sidled = (s) => { let v = 0; for (const d of delar) if (d.typ === 'loop') { const a = s - d.s; if (a > -3 && a <= 0) v -= SIDA * mjuk(1 + a / 3); else if (a >= d.D.langd && a < d.D.langd + 3) v += SIDA * mjuk(1 - (a - d.D.langd) / 3); } return v; };
+  const sidled = (s) => { let v = 0; for (const d of delar) if (d.typ === 'loop' || d.typ === 'kobra') { const a = s - d.s, w = d.typ === 'loop' ? SIDA : 2 * SIDA, r = d.typ === 'loop' ? 3 : 6.5; if (a > -r && a <= 0) v -= w * mjuk(1 + a / r); else if (a >= d.D.langd && a < d.D.langd + r) v += w * mjuk(1 - (a - d.D.langd) / r); } return v; };
   const ra = []; // [x,y,z,s, ux,uy,uz | 0]
   for (let s = 0; s < P.L - 1e-6;) {
-    const d = delar.find((q) => (q.typ === 'loop' || q.typ === 'skruv') && s >= q.s - 1e-6 && s < q.s + q.D.langd - 1e-6);
+    const d = delar.find((q) => OPP[q.typ] && s >= q.s - 1e-6 && s < q.s + q.D.langd - 1e-6);
     if (d) {
-      const m = d.typ === 'loop' ? LOOP.length - 1 : 40;
+      const n1 = LOOP.length - 1, m = d.typ === 'loop' ? n1 : d.typ === 'kobra' ? n1 * 2 : 40;
       for (let i = 0; i < m; i++) {
         const u = i / m, sb = d.s + d.D.langd * u, [px, pz] = planPunkt(P, sb), [tx, tz] = planTang(P, sb), hx = -tz, hz = tx, h = yv(sb);
         if (d.typ === 'loop') { const [lx, ly, a] = LOOP[i], fx = lx - d.D.langd * u, sd = -SIDA * Math.cos(Math.PI * u); ra.push([px + tx * fx + hx * sd, h + ly, pz + tz * fx + hz * sd, sb, -Math.sin(a) * tx, Math.cos(a), -Math.sin(a) * tz]); }
+        else if (d.typ === 'kobra') { // två loopar som lutar åt var sitt håll, som en kobras huva
+          const q = i < n1 ? 0 : 1, [lx, ly, a] = LOOP[i - q * n1], v = (i - q * n1) / n1, fx = lx + d.D.langd * (q / 2 - u), f = (q ? LUTA : -LUTA) * mjuk(ly / LOOPH), sf = Math.sin(f), cf = Math.cos(f), sd = (q ? SIDA : -SIDA) - SIDA * Math.cos(Math.PI * v) + sf * ly, c = Math.cos(a), e = -Math.sin(a);
+          ra.push([px + tx * fx + hx * sd, h + ly * cf, pz + tz * fx + hz * sd, sb, e * tx + c * sf * hx, c * cf, e * tz + c * sf * hz]); }
         else { const a = 2 * Math.PI * u - .55 * Math.sin(2 * Math.PI * u), r = .58, sd = r * Math.sin(a); ra.push([px + hx * sd, h + r * (1 - Math.cos(a)), pz + hz * sd, sb, -Math.sin(a) * hx, Math.cos(a), -Math.sin(a) * hz]); }
       }
       s = d.s + d.D.langd; continue;
     }
     const [px, pz] = planPunkt(P, s), [tx, tz] = planTang(P, s), sd = sidled(s); ra.push([px - tz * sd, yv(s), pz + tx * sd, s, 0, 0, 0]); s += P.ds;
-    const nasta = delar.find((q) => (q.typ === 'loop' || q.typ === 'skruv') && q.s > s - P.ds && q.s < s); if (nasta) s = nasta.s;
+    const nasta = delar.find((q) => OPP[q.typ] && q.s > s - P.ds && q.s < s); if (nasta) s = nasta.s;
   }
   ra.push([...ra[0].slice(0, 3), P.L, 0, 0, 0]);
   // jämna steg längs den riktiga längden
@@ -108,11 +112,11 @@ export function rakna(b) {
   for (let i = 0, j = 1; i < M; i++) { const s = i * ds; while (acc[j] < s && j < acc.length - 1) j++; const f = klam((s - acc[j - 1]) / Math.max(1e-9, acc[j] - acc[j - 1]), 0, 1), a = ra[j - 1], c = ra[j]; X[i] = lerp(a[0], c[0], f); Y[i] = lerp(a[1], c[1], f); Z[i] = lerp(a[2], c[2], f); S[i] = lerp(a[3], c[3], f); if (a[5] || a[4] || a[6]) { fast[i] = 1; const e = c[5] || c[4] || c[6] ? c : a; U[i] = norm([lerp(a[4], e[4], f), lerp(a[5], e[5], f), lerp(a[6], e[6], f)]); } }
   for (let v = 0; v < 2; v++) for (const A of [X, Y, Z]) { const k = A.slice(); for (let i = 0; i < M; i++) if (S[i] < Ls && S[i] > .3) A[i] = (k[(i + M - 1) % M] + 2 * k[i] + k[(i + 1) % M]) / 4; }
   const T = Array(M); for (let i = 0; i < M; i++) { const a = (i + M - 1) % M, c = (i + 1) % M; T[i] = norm([X[c] - X[a], Y[c] - Y[a], Z[c] - Z[a]]); }
-  // zoner: 1 kedja, 2 raket, 3 broms, 4 station, 5 bromsen före stationen
+  // zoner: 1 kedja, 2 raket, 3 broms, 4 station, 5 bromsen före stationen, 6 vatten
   const zon = new Uint8Array(M), idx = (s) => { let lo = 0, hi = M - 1; while (lo < hi) { const m = (lo + hi) >> 1; S[m] < s ? lo = m + 1 : hi = m; } return lo; };
   const iLs = idx(Ls); let topp = 0; for (let i = 1; i < iLs - 5; i++) { if (Y[i] > Y[topp] + .001) topp = i; else if (Y[topp] > STN_H + .8 && Y[i] < Y[topp] - .25) break; }
   for (let i = 0; i <= topp + 1 && i < iLs; i++) zon[i] = 1;
-  for (const d of delar) { const i0 = idx(d.s); if (d.typ === 'kedja') { let a = i0, c = i0; while (a > 0 && Y[a - 1] < Y[a]) a--; while (c < iLs - 1 && Y[c + 1] > Y[c]) c++; for (let i = a; i <= c + 1; i++) zon[i] = 1; } if (d.typ === 'raket' || d.typ === 'broms') for (let i = i0; i < iLs && S[i] < d.s + d.D.langd; i++) zon[i] = d.typ === 'raket' ? 2 : 3; }
+  for (const d of delar) { const i0 = idx(d.s); if (d.typ === 'kedja') { let a = i0, c = i0; while (a > 0 && Y[a - 1] < Y[a]) a--; while (c < iLs - 1 && Y[c + 1] > Y[c]) c++; for (let i = a; i <= c + 1; i++) zon[i] = 1; } if (d.typ === 'raket' || d.typ === 'broms' || d.typ === 'vatten') for (let i = i0; i < iLs && S[i] < d.s + d.D.langd; i++) zon[i] = d.typ === 'raket' ? 2 : d.typ === 'broms' ? 3 : 6; }
   for (let i = iLs; i < M; i++) zon[i] = 4; for (let i = iLs - 1; i > 0 && S[i] > Ls - 4; i--) if (!fast[i]) zon[i] = 5;
   // farten: höjd blir fart, minus rullmotstånd och luft. Tågets tyngdpunkt är medelhöjden över vagnarna.
   const bilar = b.bilar || 4, tagL = Math.max(1, Math.round(bilar * .95 / ds)), V = new Float64Array(M), ym = new Float64Array(M); { let sum = 0; for (let i = -tagL; i < M; i++) { sum += Y[(i + M) % M]; if (i - tagL >= -tagL) sum -= Y[(i - tagL + M) % M]; if (i >= 0) ym[i] = sum / tagL; } }
@@ -120,7 +124,7 @@ export function rakna(b) {
   for (let i = 1; i < M; i++) {
     v2 += -2 * G * (ym[i] - ym[i - 1]) - 2 * ds * (HJUL * G + LUFT * v2); const z = zon[i];
     if (z === 1 && v2 < KEDJEFART ** 2) v2 = Math.min(KEDJEFART ** 2, Math.max(v2, V[i - 1] ** 2) + 2 * ds * 2.5);
-    if (z === 2) v2 = Math.max(v2, V[i - 1] ** 2) + 2 * ds * 11; if (z === 3) v2 = Math.max(9, v2 - 2 * ds * 7); if (z === 5) v2 = Math.max(5, Math.min(v2, Math.max(16, V[i - 1] ** 2 - 2 * ds * 9)));
+    if (z === 2) v2 = Math.max(v2, V[i - 1] ** 2) + 2 * ds * 11; if (z === 3) v2 = Math.max(9, v2 - 2 * ds * 7); if (z === 6) v2 = Math.max(Math.min(v2, 9), v2 - 2 * ds * 2.2); if (z === 5) v2 = Math.max(5, Math.min(v2, Math.max(16, V[i - 1] ** 2 - 2 * ds * 9)));
     if (z === 4) v2 = Math.min(Math.max(v2, 1.6), 2 * 4.5 * (M - i) * ds + .12);
     if (v2 < .3) { if (!stopp) { let k = i; while (k < iLs && Y[k + 1] >= Y[k] - 1e-4) k++; stopp = { i, s: S[i], hojd: Y[k], max: ym[i] - .45, topp: k, loop: !!fast[i] }; } v2 = .3; }
     V[i] = Math.sqrt(v2);
@@ -129,16 +133,18 @@ export function rakna(b) {
   const K = Array(M), hw = 3; for (let i = 0; i < M; i++) { const a = T[(i + M - hw) % M], c = T[(i + hw) % M], q = 2 * hw * ds; K[i] = [(c[0] - a[0]) / q, (c[1] - a[1]) / q, (c[2] - a[2]) / q]; }
   for (let i = 0; i < M; i++) if (!fast[i]) { let ax = K[i][0] * V[i] ** 2, az = K[i][2] * V[i] ** 2; const l = Math.hypot(ax, az), mx = G * 3.2; if (l > mx) { ax *= mx / l; az *= mx / l; } if (zon[i] === 4) ax = az = 0; U[i] = rat([ax, G, az], T[i]); }
   for (let v = 0; v < 14; v++) { const k = U.slice(); for (let i = 0; i < M; i++) if (!fast[i] && zon[i] !== 4) { const a = k[(i + M - 1) % M], c = k[(i + 1) % M]; U[i] = rat([a[0] + 2 * k[i][0] + c[0], a[1] + 2 * k[i][1] + c[1], a[2] + 2 * k[i][2] + c[2]], T[i]); } } for (let i = 0; i < M; i++) if (fast[i]) U[i] = rat(U[i], T[i]);
+  // kobran lutar dit kraften drar, så att man sitter stadigt fast hela vägen genom båda looparna
+  for (const d of delar) if (d.typ === 'kobra') { const il = []; for (let i = 0; i < M; i++) if (S[i] > d.s - 6.5 && S[i] < d.s + d.D.langd + 6.5 && zon[i] !== 4) il.push(i); for (const i of il) { const w = V[i] ** 2; U[i] = rat([K[i][0] * w, K[i][1] * w * (fast[i] ? 1 : .5) + G, K[i][2] * w], T[i]); } for (let v = 0; v < 5; v++) { const k = U.slice(); for (const i of il) { const a = k[(i + M - 1) % M], c = k[(i + 1) % M]; U[i] = rat([a[0] + 2 * k[i][0] + c[0], a[1] + 2 * k[i][1] + c[1], a[2] + 2 * k[i][2] + c[2]], T[i]); } } }
   // g-krafterna i sätet
   const gv = new Float64Array(M), gs = new Float64Array(M); for (let i = 0; i < M; i++) { const w = V[i] ** 2 / G, ax = K[i][0] * w, ay = K[i][1] * w + 1, az = K[i][2] * w, u = U[i], t = T[i], r = kryss(t, u); gv[i] = ax * u[0] + ay * u[1] + az * u[2]; gs[i] = ax * r[0] + ay * r[1] + az * r[2]; }
   for (const A of [gv, gs]) for (let v = 0; v < 4; v++) { const k = A.slice(); for (let i = 0; i < M; i++) A[i] = (k[(i + M - 1) % M] + k[i] + k[(i + 1) % M]) / 3; }
   const tid = new Float64Array(M + 1); for (let i = 1; i <= M; i++) tid[i] = tid[i - 1] + ds / Math.max(.35, (V[i - 1] + V[i % M]) / 2 * (i === M ? .5 : 1));
   // siffrorna
   let vm = 0, gm = 1, gn = 1, sm = 0, luft = 0, hm = 0, fall = 0, lag = 1e9, opp = 0, sx = 0; for (let i = M - 1; i >= 0; i--) { if (Y[i] < lag) lag = Y[i]; if (S[i] < Ls) fall = Math.max(fall, Y[i] - lag); if (zon[i] === 1) lag = Math.min(lag, Y[i]); }
-  for (let i = 0; i < iLs; i++) { vm = Math.max(vm, V[i]); gm = Math.max(gm, gv[i]); gn = Math.min(gn, gv[i]); sm = Math.max(sm, Math.abs(gs[i])); hm = Math.max(hm, Y[i]); sx += Math.abs(gs[i]) * ds; if (gv[i] < .35 && !fast[i]) luft += tid[i + 1] - tid[i]; } for (const d of delar) if (d.typ === 'loop' || d.typ === 'skruv') opp++;
+  for (let i = 0; i < iLs; i++) { vm = Math.max(vm, V[i]); gm = Math.max(gm, gv[i]); gn = Math.min(gn, gv[i]); sm = Math.max(sm, Math.abs(gs[i])); hm = Math.max(hm, Y[i]); sx += Math.abs(gs[i]) * ds; if (gv[i] < .35 && !fast[i]) luft += tid[i + 1] - tid[i]; } for (const d of delar) opp += OPP[d.typ] || 0;
   // krockar med sig själv: rälsen behöver 3 meter fritt
   const rut = new Map(), krock = []; for (let i = 0; i < M; i += 2) { const k = (X[i] | 0) + ',' + (Z[i] | 0); (rut.get(k) || rut.set(k, []).get(k)).push(i); }
-  for (let i = 0; i < M && krock.length < 12; i += 2) for (let a = -1; a < 2; a++) for (let c = -1; c < 2; c++) for (const j of rut.get(((X[i] | 0) + a) + ',' + ((Z[i] | 0) + c)) || []) { if (j <= i) continue; const nara = Math.min(j - i, M - j + i) * ds; if (nara < 3.5 || delar.some((d) => (d.typ === 'loop' || d.typ === 'skruv') && S[i] > d.s - 3.2 && S[j] < d.s + d.D.langd + 3.2)) continue; if (Math.hypot(X[i] - X[j], Z[i] - Z[j]) < .95 && Math.abs(Y[i] - Y[j]) < 1.25 && !krock.some((q) => Math.abs(q.i - i) * ds < 3)) krock.push({ i, j }); }
+  for (let i = 0; i < M && krock.length < 12; i += 2) for (let a = -1; a < 2; a++) for (let c = -1; c < 2; c++) for (const j of rut.get(((X[i] | 0) + a) + ',' + ((Z[i] | 0) + c)) || []) { if (j <= i) continue; const nara = Math.min(j - i, M - j + i) * ds; if (nara < 3.5 || delar.some((d) => OPP[d.typ] && S[i] > d.s - 3.2 && S[j] < d.s + d.D.langd + 3.2)) continue; if (Math.hypot(X[i] - X[j], Z[i] - Z[j]) < .95 && Math.abs(Y[i] - Y[j]) < 1.25 && !krock.some((q) => Math.abs(q.i - i) * ds < 3)) krock.push({ i, j }); }
   const kmh = vm * METER * 3.6; if (stopp) fel.push({ typ: stopp.loop ? 'loopfart' : 'stopp', ...stopp }); for (const q of krock) fel.push({ typ: 'krock', ...q, s: S[q.i], s2: S[q.j] }); if (Ls < 24) fel.push({ typ: 'kort', i: iLs >> 1, s: Ls / 2 });
   const over = overZoner(b.tak || TAK0, { gv, gs, S, fast, iLs, delar, ds, M }), tal = b.tal || 0;
   const kansla = { spanning: klam(kmh / 14 + luft * .55 + opp * .9 + fall * .22, 0, 10), mysigt: klam(10.2 - Math.max(0, gm - 2.8 - tal * .7) * 1.25 - Math.max(0, sm - .8) * .7 - Math.max(0, -gn - .4) * 1.1, 0, 10), skrack: klam(fall * .62 + kmh / 26 + opp * 1.5, 0, 10) };
@@ -206,10 +212,10 @@ export function laggDel(b, typ, f) {
   const Ls = (b._P || plan(b.st, b.streck)).Ls, n = b.h.length, D = DELAR[typ], halv = D.langd / 2, h = b.h, ds = Ls / (n - 1); let s = klam(f * Ls, 5, Ls - 6 - D.langd);
   if (D.platt) {
     const fri = (q) => !b.delar.some((d) => DELAR[d.typ].platt && Math.abs(d.f * Ls + DELAR[d.typ].langd / 2 - q) < D.platt + DELAR[d.typ].platt + 1.5);
-    let topp = 2; for (let i = 2; i < n - 2; i++) if (h[i] > h[topp]) topp = i; const P = b._P || plan(b.st, b.streck), krok = (q) => { let m = 0; for (let k = -D.platt; k < D.platt; k += 1.5) { const a = planTang(P, q + k), c = planTang(P, q + k + 1.5); m += Math.abs(a[0] * c[1] - a[1] * c[0]); } return m; }; let bast = null, bv = 1e9; const mitt = s + halv;
-    for (let q = Math.max(D.platt + 3, topp * ds + h[topp] + 1); q < Ls - 5 - D.platt; q += .5) { if (!fri(q)) continue; const v = hojdVid(h, Ls, q) * 1.6 + Math.abs(q - mitt) * .5 + krok(q) * 9; if (v < bv) { bv = v; bast = q; } }
-    if (bast === null) return null; s = bast - halv; const h0 = klam(hojdVid(h, Ls, bast), 1, 2.4);
-    for (let i = 2; i < n - 2; i++) { const a = Math.abs(i * ds - bast) - D.platt; if (a < 1) h[i] = h0; else if (a < 6) h[i] = Math.min(h[i], h0 + a * .95); }
+    let topp = 2; for (let i = 2; i < n - 2; i++) if (h[i] > h[topp]) topp = i; const P = b._P || plan(b.st, b.streck), krok = (q) => { let m = 0; const vid = D.platt + (typ === 'kobra' ? 3 : 0); for (let k = -vid; k < vid; k += 1.5) { const a = planTang(P, q + k), c = planTang(P, q + k + 1.5); m += Math.abs(a[0] * c[1] - a[1] * c[0]); } return m; }; let bast = null, bv = 1e9; const mitt = s + halv;
+    for (let q = Math.max(D.platt + 3, topp * ds + h[topp] + 1); q < Ls - 5 - D.platt; q += .5) { if (!fri(q)) continue; const v = hojdVid(h, Ls, q) * 1.6 + Math.abs(q - mitt) * .5 + krok(q) * (typ === 'kobra' ? 22 : 9); if (v < bv) { bv = v; bast = q; } }
+    if (bast === null) return null; s = bast - halv; const h0 = typ === 'vatten' ? STN_H : klam(hojdVid(h, Ls, bast), 1, 2.4);
+    for (let i = 2; i < n - 2; i++) { const a = Math.abs(i * ds - bast) - D.platt, v = typ === 'vatten' ? .5 : .95; if (a < 1) h[i] = h0; else if (a < 6 * .95 / v) h[i] = Math.min(h[i], h0 + a * v); }
     mjukaHojder(h, Ls);
   }
   const d = { typ, f: s / Ls }; b.delar.push(d); return d;

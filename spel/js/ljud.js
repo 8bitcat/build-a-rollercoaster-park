@@ -42,6 +42,7 @@ const TON = {
   kedja: () => { const n = performance.now(); if (n - kedjeT > 105) { kedjeT = n; brus(2100, .04, .34, 5); ton(190, .03, 'square', .03); } },
   boing: () => { ton(190, .5, 'sine', .3, 720); ton(260, .42, 'triangle', .14, 900, .03); },
   duns: () => { brus(140, .2, .9, .8); ton(110, .2, 'sine', .4, 48); ton(520, .3, 'triangle', .06, 240, .05); },
+  plask: () => { brus(700, .5, .8, .6); brus(2600, .9, .45, .7, .05); brus(5200, .6, .2, .8, .12); },
   larm: () => { ton(740, .09, 'square', .05); },
   pipa: () => { ton(2300, .22, 'sine', .07, 2500); ton(2350, .3, 'sine', .07, 2300, .25); },
 };
