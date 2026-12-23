@@ -1,5 +1,6 @@
 // Krockdockorna: egna fjäderdockor som sitter i tåget när banan provas. Blir kraften för stor flyger de ut just där,
 // studsar, tappar en arm och sätter sig yra i gräset. Reprisen spelas in och går att dela.
+import { APP_STORE_ID } from './config.js';
 import { T, F, Form, mattMat } from './former.js';
 import { lagePa } from './bana.js';
 const TYNGD = 3.92, MAXD = 8, m4 = new T.Matrix4(), bm = new T.Matrix4(), q = new T.Quaternion(), p1 = new T.Vector3(), s1 = new T.Vector3(1, 1, 1), e1 = new T.Euler(), col = new T.Color(), YRA = 0xfff1d6;
@@ -64,7 +65,7 @@ export class Film {
   bild() { const { x, c } = this, d = this.s.duk, pr = this.s.r.getPixelRatio(), w = innerWidth * pr, h = innerHeight * pr, k = Math.max(c.width / w, c.height / h), bw = c.width / k, bh = c.height / k; x.drawImage(d, (w - bw) / 2, d.height - h + (h - bh) / 2, bw, bh, 0, 0, c.width, c.height); x.textAlign = 'center'; x.lineJoin = 'round'; for (const [t, y, s] of [[this.text?.() || '', 130, 74], ['Build a Rollercoaster Park Sim', 915, 27]]) { x.font = `400 ${s}px Paytone`; x.lineWidth = s * .22; x.strokeStyle = '#5a2a4d'; x.fillStyle = '#fff4dc'; x.strokeText(t, 270, y); x.fillText(t, 270, y); } }
   async slut() { this.s.efter = null; const r = this.r; this.r = null; if (!r) return null; if (r.state !== 'inactive') r.stop(); const b = await this.klar; return b.size > 2000 ? b : null; }
 }
-export async function delaFilm(blob) { const f = new File([blob], 'crash-test.' + (blob.type.includes('mp4') ? 'mp4' : 'webm'), { type: blob.type }); if (navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch { /* avbröt */ } return; } const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+export async function delaFilm(blob) { const f = new File([blob], 'crash-test.' + (blob.type.includes('mp4') ? 'mp4' : 'webm'), { type: blob.type }); const q = { files: [f], text: `Build a Rollercoaster Park Sim https://apps.apple.com/app/id${APP_STORE_ID}` }; if (navigator.canShare?.({ files: [f] })) { try { await navigator.share(navigator.canShare(q) ? q : { files: [f] }); } catch { /* avbröt */ } return; } const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
 // Dockan i skadekartan: delar som fått för mycket blir röda och får plåster.
 export function skadebild(delar) {
   const P = '#5a2a4d', f = (k) => (delar[k] ? '#e2432f' : '#ffb52e'), s = `stroke="${P}" stroke-width="2.6" stroke-linejoin="round"`, pl = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-10" y="-4" width="20" height="8" rx="4" fill="#f7cfa8" stroke="${P}" stroke-width="1.6"/><path d="M-3-1h6M-3 1.500h6" stroke="${P}" stroke-width="1"/></g>`;

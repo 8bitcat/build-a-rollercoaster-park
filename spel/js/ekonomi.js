@@ -68,7 +68,7 @@ export const personalPris = (L, k) => Math.round(PERSONAL[k].pris * PERSONAL[k].
 export const UPPG = { max: 10, mer: .15, drag: .07 };
 export const nivaF = (o) => 1 + ((o.ng || 1) - 1) * UPPG.mer, dragF = (o) => 1 + ((o.ng || 1) - 1) * UPPG.drag;
 export const vardet = (o) => (o.st ? (o.fardig ? FARDIGA[o.fardig].pris : 500 + (o.betalt || 0) * .8) : o.rutor ? o.rutor.length * RUM[o.typ].ruta + o.mobler.reduce((s, m) => s + MOBLER[m.typ].pris, 0) : SAKER[o.typ].pris);
-export const uppgPris = (o) => Math.round(Math.max(120, vardet(o) * .55) * 1.75 ** ((o.ng || 1) - 1) / 10) * 10;
+export const uppgPris = (o) => Math.round(Math.max(120, vardet(o) * .55) * 1.6 ** ((o.ng || 1) - 1) / 10) * 10;
 export const banornasTak = (L) => 2 + Math.floor((L.niva || 1) / 4);
 
 // Uppdragen: tre åt gången. De första lär ut spelet, sedan fylls det på med större och större mål.
