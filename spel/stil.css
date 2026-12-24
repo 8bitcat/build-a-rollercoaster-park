@@ -139,3 +139,37 @@ h2 small{font:400 17px Paytone;display:inline-flex;align-items:center;gap:3px;ve
 /* prova före köp: ingen slöja, bara kortet nertill */
 #ark.klar .slojan{background:none}.provkort{display:grid;grid-template-columns:84px 1fr;gap:12px;align-items:center;margin-bottom:12px}.provkort img{width:84px;border-radius:12px;background:#fbe3b5}.provkort i{width:64px;height:64px;border-radius:50%;box-shadow:0 0 0 3px var(--kant)}.provkort h2{margin:0}.provkort p{margin:2px 0 0}
 body:has(.provkort) :is(.sidan,#uppdr){visibility:hidden}
+
+/* ---------- emaljen: varje yta får ljus kant upptill, djup nertill och en läpp som trycks in ---------- */
+:root{--emalj:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -5px 7px -3px rgba(110,30,40,.24);--lapp:0 3px 0 #43203a;--fiber:repeating-linear-gradient(93deg,rgba(160,96,40,.045) 0 1px,#0000 1px 4px),repeating-linear-gradient(2deg,rgba(255,255,255,.16) 0 1px,#0000 1px 5px)}
+.lapp{background:var(--fiber),linear-gradient(#fffaf0,#fff1d2 70%,#f6dfb2)}
+.biljett.arket,.biljett.rutan,.biljett.verktyg{background:var(--fiber),linear-gradient(#fffaee,#fff3da 120px,#fdecc9)}
+.arket h2,.rutan h2,.verktyg h3{color:#4c2040;text-shadow:0 1px 0 #fff}
+.rund,.sidan button,#gast{background:linear-gradient(#fffaf0,#fff0d0 70%,#f3dba9);box-shadow:inset 0 1.5px 0 #fff,0 3px 0 #a9795a,0 5px 8px rgba(70,30,50,.28)}
+.biljettrad{background:linear-gradient(#fffaf0,#ffefcf);box-shadow:inset 0 1.5px 0 #fff,0 3px 0 #a9795a,0 5px 8px rgba(70,30,50,.25)}.biljettrad.klar{background:linear-gradient(#ffd367,#f3ae22);box-shadow:inset 0 1.5px 0 #fff0b0,0 3px 0 #a3661a,0 5px 8px rgba(70,30,50,.25)}.biljettrad.klar b{background:linear-gradient(#58ab74,#31794a);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),0 2px 0 #1f5232}
+nav{background:repeating-linear-gradient(90deg,#0000 0 26px,rgba(120,10,20,.09) 26px 52px),linear-gradient(#f2604a,#dd3d2a 45%,#c02c20);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 -5px 14px rgba(70,30,50,.25)}
+nav:before{top:-13px;height:11px;background:radial-gradient(circle at 9px 5px,#fffbe2 1.5px,#ffe08a 3.4px,#7a4a1c 3.9px 4.7px,#0000 5.1px) 0 0/18px 11px repeat-x;filter:drop-shadow(0 0 3px rgba(255,214,110,.9))}
+nav button{text-shadow:0 1.5px 0 rgba(90,16,30,.55)}
+nav .ik{width:42px;height:42px;background:radial-gradient(circle at 38% 28%,#fffdf6,#fff0cf 60%,#ecc98e);box-shadow:0 0 0 2px #e0a83c,0 0 0 3.500px #6d2438,0 4px 5px 1px rgba(80,10,20,.35)}nav .puls .ik{background:radial-gradient(circle at 38% 28%,#fff0b0,#ffc53d 60%,#e0921c)}
+.kn{background:linear-gradient(#f4684f,#e2432f 48%,#c62f22);box-shadow:inset 0 0 0 2px #5a1a2c,inset 0 0 0 3.500px rgba(255,241,214,.92),inset 0 5px 0 -1px rgba(255,255,255,.28),var(--lapp);text-shadow:0 1.5px 0 rgba(80,16,30,.45);border-radius:13px;margin-bottom:3px;transition:transform .06s,box-shadow .06s}
+.kn.papper{background:linear-gradient(#fff3d6,#fbe1b0 55%,#f0c988);text-shadow:none;box-shadow:inset 0 0 0 2px var(--kant),inset 0 4px 0 -1px rgba(255,255,255,.75),0 3px 0 #8d5a3c}
+.kn.senap,.kn.vald{background:linear-gradient(#ffd668,#f6b931 50%,#e39a1a);text-shadow:none;box-shadow:inset 0 0 0 2px var(--kant),inset 0 0 0 3.500px rgba(255,246,214,.85),inset 0 5px 0 -1px rgba(255,255,255,.35),0 3px 0 #7d4514}
+.kn.gron,.uppd .kn{background:linear-gradient(#5cb079,#3f8f5b 50%,#2c7345);box-shadow:inset 0 0 0 2px #1f4a30,inset 0 0 0 3.500px rgba(255,246,224,.92),inset 0 5px 0 -1px rgba(255,255,255,.28),0 3px 0 #1f4a30;text-shadow:0 1.5px 0 rgba(16,50,30,.45)}
+.kn:active{transform:translateY(3px)}.kn:active,.kn.papper:active,.kn.senap:active,.kn.gron:active{box-shadow:inset 0 0 0 2px var(--kant),inset 0 3px 5px rgba(60,10,30,.3)}
+.saker button,.kort2,.val2 button,.sprak button,.vara,.tre-varor button,.ralfarg button,.kodrad,.uppg,.dagbana,.vakttips{box-shadow:inset 0 0 0 1.5px #8d5a4e,inset 0 3px 0 rgba(255,255,255,.7),0 3px 0 #c89a62,0 5px 7px rgba(90,42,40,.14)}
+.saker button,.kort2,.val2 button,.sprak button,.vara,.tre-varor button,.ralfarg button,.kodrad,.uppg{background:linear-gradient(#fff2d3,#fbe1b0 60%,#f4d093)}
+.saker button:active,.kort2:active,.val2 button:active,.sprak button:active,.tre-varor button:active,.ralfarg button:active{transform:translateY(2px)}
+.saker img,.vara>img,.tagrad img,.selb,.kort2 i{box-shadow:0 0 0 1.5px rgba(141,90,78,.55),0 2px 4px rgba(90,42,40,.2)}
+.vara.hem,.saker .har,.ralfarg .har,.ralfarg .vald,.saker .vald{background:linear-gradient(#f0f9e2,#d5ebc0)}.vara.stort{background:linear-gradient(#ffd97a,#f3b02a);box-shadow:inset 0 0 0 1.5px #8a4c18,inset 0 3px 0 rgba(255,255,255,.5),0 3px 0 #a3661a,0 5px 7px rgba(90,42,40,.2)}.sprak .vald,.saker.fem .vald{background:linear-gradient(#ffd668,#f0ab26)}
+.ralfarg .vald,.saker .vald{box-shadow:inset 0 0 0 3.500px var(--gron),0 3px 0 #2c6b43}.dagbana{background:repeating-linear-gradient(0deg,#0000 0 15px,rgba(255,255,255,.6) 15px 16px),linear-gradient(#e2f3f6,#c3e0ea)}
+.tre-varor span{background:linear-gradient(#5cb079,#31794a);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4),0 2px 0 #1f4a30;text-shadow:0 1px 0 rgba(16,50,30,.45)}
+.ralfarg i,.farger button{background-image:radial-gradient(circle at 34% 28%,rgba(255,255,255,.85) 0 9%,rgba(255,255,255,.18) 30%,#0000 55%,rgba(60,10,40,.28))}
+.flikar button{background:linear-gradient(#f9e6bd,#e9c88e);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -6px 6px -5px rgba(90,42,40,.35);margin-top:4px}.flikar .vald{background:linear-gradient(#f4684f,#d93a28);box-shadow:inset 0 2px 0 rgba(255,255,255,.4);margin-top:0;min-height:48px;text-shadow:0 1.5px 0 rgba(80,16,30,.45)}
+.delar .vald{background:linear-gradient(#ffd668,#f0ab26);box-shadow:inset 0 0 0 1.5px var(--kant),inset 0 3px 0 rgba(255,255,255,.45),0 2px 0 #7d4514}
+.nivarad i,.uppd i,.matt i,.provrad i{box-shadow:0 0 0 1.500px #6d3a48,inset 0 2px 2px rgba(110,50,40,.35),inset 0 -2px 0 rgba(255,255,255,.22)}
+.stampelkort{background:var(--fiber),#fffaf0}.gavor button{background:linear-gradient(#ffd668,#eca822);box-shadow:inset 0 0 0 1.5px #8a4c18,inset 0 3px 0 rgba(255,255,255,.5),0 3px 0 #a3661a,0 6px 9px rgba(90,42,40,.2)}.gavor button:nth-child(2){background:linear-gradient(#b4e1ef,#79bdd6);box-shadow:inset 0 0 0 1.5px #2f6c86,inset 0 3px 0 rgba(255,255,255,.55),0 3px 0 #3f86a3,0 6px 9px rgba(90,42,40,.2)}.gavor button:nth-child(3){background:linear-gradient(#fbc6cd,#ec94a2);box-shadow:inset 0 0 0 1.5px #96404f,inset 0 3px 0 rgba(255,255,255,.55),0 3px 0 #b9596a,0 6px 9px rgba(90,42,40,.2)}
+.album button{background:linear-gradient(#fff,#fbf4e6);border-radius:3px;box-shadow:0 1px 0 #d9c3a0,0 3px 7px rgba(70,30,40,.28)}.album button:nth-child(3n+1){rotate:-1deg}.album button:nth-child(4n+3){rotate:1.200deg}.album img{border-radius:2px}
+.upp{background:radial-gradient(circle at 40% 15%,#fb8a6c,#e2432f 55%,#bd2a1f);box-shadow:inset 0 0 0 3px #5a1a2c,inset 0 0 0 5.500px var(--papper),inset 0 10px 0 -3px rgba(255,255,255,.22),0 5px 0 #43203a,0 9px 14px rgba(50,20,40,.35);text-shadow:0 1.5px 0 rgba(80,16,30,.5)}.upp.ner{background:radial-gradient(circle at 40% 15%,#7cc995,#3f8f5b 55%,#28693f);transform:translateY(4px)}
+.krafter,.faror{box-shadow:0 0 0 2.500px var(--kant),0 4px 0 2px rgba(67,32,58,.7)}.uppd .dit{background:radial-gradient(circle at 38% 28%,#fb8a6c,#d93a28 70%);box-shadow:inset 0 0 0 2px #5a1a2c,0 2px 0 #43203a}
+.remsa{box-shadow:inset 0 0 0 2px #6d3a48,inset 0 5px 8px -3px rgba(90,42,40,.3)}.bubbla{background:var(--fiber),linear-gradient(#fffaee,#fdecc9)}
+.last{filter:grayscale(.75) brightness(1.02)}

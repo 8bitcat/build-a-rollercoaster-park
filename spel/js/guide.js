@@ -28,17 +28,19 @@ export class Guide {
     if (!b) return oppet ? ['', null] : ['bana', 'nav [data-h=bana]']; if (!b.provad || !b.oppen) return oppet ? ['', null] : ['stationen', null, () => { const s = sp.scen.skarm(b.st.x, 1, b.st.z); return s ? [s, s] : []; }];
     if (!b.ansluten) return ['vagar', 'nav [data-h=vag]']; const u = aktiva(P).find((x) => x.m === 'oppna' && x.klar); if (u && !oppet) return ['uppdrag', '#uppdr']; if (oppet) return ['', null]; if (!P.L.egna) return ['ak', 'nav [data-h=ak]']; return ['klar', null];
   }
+  // kameran åker till stationen, annars kan den ligga utanför skärmen efter en omstart
+  tillStationen() { const b = this.sp.park.L.banor.find((q) => !q.fardig); if (b) this.sp.scen.akTill(b.st.x, b.st.z + 3, 26); }
   tom() { if (this.n) { this.n = ''; this.e.replaceChildren(); } }   // aldrig en gammal ring kvar när skärmen har bytts
   steg() {
     const nu = performance.now(); if (!this.pa || nu - this.ut < 90) return; this.ut = nu; const s = this.nu(); if (s?.[0] === 'klar') return this.klar(); const mal = s?.[1] && $(s[1]), r = mal && synlig(mal), hand = s?.[2], n = s?.[0] || '';
     if (!n || (s[1] && !r)) return this.tom();
     if (r) { const k = [r.left, r.top, r.width].map(Math.round).join(); if (k !== this.lage) { this.lage = k; if (this.namn !== n) this.tom(); return; } }
     if (!this.sedda.has(n)) { this.sedda.add(n); stat('guide_steg_' + this.sedda.size, { v: n }); }
-    const nyckel = n + (r ? this.lage : n === 'backe' ? Math.round(($('.verktyg')?.getBoundingClientRect().top || 0) / 6) : hand ? 'h' : ''); if (nyckel !== this.n) { this.n = nyckel; this.namn = n; this.rita(n, r, hand); }
+    const nyckel = n + (r ? this.lage : ['backe', 'rita', 'vag'].includes(n) ? (hand ? 'h' : 'x') + Math.round(($('.verktyg')?.getBoundingClientRect().top || 0) / 6) : hand ? 'h' : ''); if (nyckel !== this.n) { this.n = nyckel; this.namn = n; this.rita(n, r, hand); if (n === 'stationen') this.tillStationen(); }
     if (hand) this.fingret(hand());
   }
   rita(n, r, hand) {
-    const nere = r ? r.top > innerHeight * .5 : !['rita', 'vag', 'stationen'].includes(n), txt = `<div class="bubbla ${r && !nere ? '' : 'uppe'}" style="${r ? (nere ? `bottom:${innerHeight - r.top + 22}px` : `top:${r.bottom + 22}px`) : n === 'backe' ? `bottom:${innerHeight - ($('.verktyg')?.getBoundingClientRect().top || 500) + 14}px` : 'top:calc(var(--ut) + 120px)'}"><p>${t('gu.' + (n === 'vagval' ? 'vag' : n))}</p><button class="hoppa">${t('gu.hoppa')}</button></div>`, m = 6;
+    const nere = r ? r.top > innerHeight * .5 : !['rita', 'vag', 'stationen'].includes(n), txt = `<div class="bubbla ${r && !nere ? '' : 'uppe'}" style="${r ? (nere ? `bottom:${innerHeight - r.top + 22}px` : `top:${r.bottom + 22}px`) : ['backe', 'rita', 'vag'].includes(n) ? `bottom:${innerHeight - ($('.verktyg')?.getBoundingClientRect().top || 500) + 14}px` : n === 'stationen' ? `bottom:${innerHeight - ($('nav')?.getBoundingClientRect().top || innerHeight - 90) + 18}px` : 'top:calc(var(--ut) + 120px)'}"><p>${t('gu.' + (n === 'vagval' ? 'vag' : n))}</p><button class="hoppa">${t('gu.hoppa')}</button></div>`, m = 6;
     const hal = r ? [[0, 0, innerWidth, r.top - m], [0, r.bottom + m, innerWidth, innerHeight - r.bottom - m], [0, r.top - m, r.left - m, r.height + m * 2], [r.right + m, r.top - m, innerWidth - r.right - m, r.height + m * 2]].filter(([, , w, h]) => w > 0 && h > 0).map(([x, y, w, h]) => `<div class="morker" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"></div>`).join('') + `<div class="ringen" style="left:${r.left - m}px;top:${r.top - m}px;width:${r.width + m * 2}px;height:${r.height + m * 2}px"></div>` : '';
     this.e.innerHTML = hal + txt + (hand ? `<div class="handen">${ikon('hand')}</div>` : r ? `<div class="handen still" style="transform:translate(${Math.min(innerWidth - 60, r.left + r.width / 2)}px,${r.top + r.height * .55}px)">${ikon('hand')}</div>` : '');
   }

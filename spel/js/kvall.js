@@ -1,6 +1,6 @@
 // Kvällen: himlen blir mörkblå, lamporna tänds och rälsen får en slinga med kulörta ljus.
 // Lamporna är redan byggda i modellerna (färgen LAMPA). Här får de lysa, och varje lampa får en gloria som följer med när åkturen snurrar.
-import { T, F, mattMat, lackMat } from './former.js';
+import { T, F, mattMat, lackMat, mala } from './former.js';
 import { lagePa, statPunkt } from './bana.js';
 import { SAKER, mal } from './park.js'; import { ARSTID } from './arstid.js';
 // snön lägger sig på allt som pekar uppåt, men inte på vägarna, gästerna eller tågen
@@ -9,7 +9,7 @@ const SNO = ARSTID !== 'vinter' ? '' : `
 export const SNOR = { value: 1 };
 const u = { value: 0 }, LAMPA = new T.Color(0xfff0b8), SLINGA = [0xffd27a, 0xff7f9c, 0x7fd8ff, 0xffb24a].map((c) => new T.Color(c));
 for (const m of [mattMat, lackMat]) m.onBeforeCompile = (s) => {
-  s.uniforms.uKvall = u; s.uniforms.uSno = SNOR;
+  mala(s); s.uniforms.uKvall = u; s.uniforms.uSno = SNOR;
   if (SNO && m === mattMat) s.vertexShader = s.vertexShader.replace('void main() {', 'varying float vGast;\nvoid main() {\n#ifdef USE_INSTANCING_COLOR\nvGast = 1.;\n#else\nvGast = 0.;\n#endif\n');
   s.fragmentShader = s.fragmentShader.replace('void main() {', `uniform float uKvall;${SNO && m === mattMat ? '\nvarying float vGast;\nuniform float uSno;' : ''}\nvoid main() {`).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>${m === mattMat ? SNO : ''}
   { vec3 q = abs(vColor.rgb - vec3(${LAMPA.r.toFixed(5)}, ${LAMPA.g.toFixed(5)}, ${LAMPA.b.toFixed(5)})); totalEmissiveRadiance += vec3(1.5, .82, .2) * uKvall * step(q.r + q.g + q.b, .012); }`);

@@ -13,7 +13,7 @@ export const VAROR = {
 const PRE = BUNDLE + '.', pris = {}, np = () => tillagg('NativePurchases'), prov = FRAGA.has('testkop');
 let K = { ge() {}, har: () => false, bokford() {}, ager: () => false }, igang = false;
 export const koppla = (o) => { K = { ...K, ...o }; };
-export const prisFor = (k) => pris[k] || VAROR[k].usd;
+export const prisFor = (k) => pris[k] || (np() ? '...' : VAROR[k].usd);
 const belopp = (s) => { const m = String(s).replace(/[^\d.,]/g, '').match(/^(.*?)(?:[.,](\d{2}))?$/); return +(m[1].replace(/[.,]/g, '') + '.' + (m[2] || 0)); };
 export const merAn = (k) => { const v = (x) => VAROR[x].guld / belopp(prisFor(x)); return Math.floor((v(k) / v('liten') - 1) * 100) || 0; };
 export const kopFinns = () => !!np() || prov;
@@ -53,7 +53,7 @@ export async function aterstall(tyst) {
 export function oppnaButiken(andrat) {
   const n = np(); if (!n) return;
   n.addListener?.('transactionUpdated', (tx) => { const k = ta(tx); if (k) { if (!igang) stat('kop'); andrat(k); } });
-  n.getProducts({ productIdentifiers: Object.keys(VAROR).map((k) => PRE + k), productType: 'inapp' }).then((r) => {
+  n.getProducts({ productIdentifiers: Object.keys(VAROR).map((k) => PRE + k), productType: 'inapp', vantaTills: true }).then((r) => {
     for (const p of r?.products || []) { const k = String(p.identifier || p.productIdentifier || '').slice(PRE.length); if (VAROR[k] && p.priceString) pris[k] = String(p.priceString).replace(/[\u00a0\u202f\u2009]/g, ' '); }
     andrat(null);
   }).catch(() => {});

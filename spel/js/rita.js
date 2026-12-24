@@ -51,7 +51,7 @@ export class Rita {
   }
 
   // ---------- strecket ----------
-  ritaPlan() { this.borja('plan'); this.streck = []; this.panel(t('p.rub'), t('p.text'), '<div class="rad" id="plrad"></div>', 'lag'); this.s.skift = innerHeight * .04; this.s.akTill(this.st.x * .4 + MITT * .6, this.st.z - 3, innerWidth < innerHeight ? 82 : 58, 1.25, 0); this.visaPlan(); }
+  ritaPlan() { this.borja('plan'); this.streck = []; this.panel(t('p.rub'), t('p.text'), '<div class="rad" id="plrad"></div>', 'lag'); this.s.skift = innerHeight * (this.sp.guide?.pa ? .145 : .04); this.s.akTill(this.st.x * .4 + MITT * .6, this.st.z - 3, innerWidth < innerHeight ? 82 : 58, 1.25, 0); this.visaPlan(); }
   get spets() { const p = this.streck; return p.length ? p[p.length - 1] : Bana.statPunkt(this.st, 3.6, 0); }
   visaPlan() {
     const g = this.s.spoke; for (const o of g.children.slice(2)) { o.geometry?.dispose(); g.remove(o); }
@@ -212,7 +212,7 @@ export class Rita {
   vagar(slag = 'vag', b) {
     this.borja('vag'); this.slag = slag; this.koppla = b || this.park.L.banor.find((q) => q.oppen && !q.ansluten);
     this.panel(t(this.koppla ? 'w.ingen' : 'n.vag'), t(this.koppla ? 'w.behov' : 'w.textvag'), `<div class="rad val">${['vag', 'ko', 'sudd'].map((k) => kn('slag', ikon('w-' + k) + `<span>${t('w.' + k)}</span>`, 'papper' + (k === slag ? ' vald' : ''), k)).join('')}${kn('vagklar', t('w.klar'))}</div>`, 'lag');
-    if (this.koppla) { const [x, z] = Bana.statIn(this.koppla.st); this.s.skift = innerHeight * .1; this.s.akTill((x + MITT) / 2, (z + H - 2) / 2, Math.max(28, (Math.abs(H - 2 - z) + 8) * 2, (Math.abs(x - MITT) + 7) * (innerWidth < innerHeight ? 3.7 : 1.6)), 1.1, 0); } this.visaVag();
+    if (this.koppla) { const [x, z] = Bana.statIn(this.koppla.st); this.s.skift = innerHeight * (this.sp.guide?.pa ? .17 : .1); this.s.akTill((x + MITT) / 2, (z + H - 2) / 2, Math.max(28, (Math.abs(H - 2 - z) + 8) * 2, (Math.abs(x - MITT) + 7) * (innerWidth < innerHeight ? 3.7 : 1.6)), 1.1, 0); } this.visaVag();
   }
   visaVag() { this.s.synka(); const l = []; for (const b of this.park.L.banor) if (!b.ansluten) l.push(...this.vagForslag(b).map(([x, z]) => [x, z, 0x5fd07e])); this.s.rutor(l); }
   vagForslag(b) {
